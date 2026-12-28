@@ -25,6 +25,7 @@
 
 #include "bufprim.h"
 #include "emacsbuffers.h"
+#include "filewrite.h"
 
 namespace {
     EmacsBuffers mint_buffers;
@@ -294,22 +295,18 @@ class wfPrim : public MintPrim {
 #ifdef _VERBOSE_DEBUG
         std::cerr << "wfPrim: Writing file " << fn << std::endl;
 #endif
-        std::ofstream out(fn.c_str(), std::ios::binary);
-        if (out.good()) {
-            auto &mark_string = args.nextArg(argi).getValue();
-            mintchar_t mark = mark_string.empty() ? '.' : mark_string[0];
-            MintString text;
-            if (mint_buffers.getCurBuffer().readToMark(mark, &text)) {
-                std::copy(text.cbegin(), text.cend(), std::ostream_iterator<mintchar_t>(out));
-            } // if
-            out.close();
-        } else {
+        auto &mark_string = args.nextArg(argi).getValue();
+        mintchar_t mark = mark_string.empty() ? '.' : mark_string[0];
+        MintString text;
+        mint_buffers.getCurBuffer().readToMark(mark, &text);
+        int err = writeFile(fn, text);
+        if (err) {
 #ifdef _VERBOSE_DEBUG
-            std::cerr << "wfPrim: Error opening file " << fn << ": " << strerror(errno) << std::endl;
+            std::cerr << "wfPrim: Error writing file " << fn << ": " << strerror(err) << std::endl;
             interp.print();
 #endif
-            ret = strerror(errno);
-        } // else
+            ret = strerror(err);
+        } // if
         interp.returnString(is_active, ret);
     } // operator()
 }; // wfPrim

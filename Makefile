@@ -25,6 +25,7 @@ all:	dirs build/freemacs
 MOBJ =	build/objs/bufprim.o \
 	build/objs/emacsbuffer.o \
 	build/objs/emacsbuffers.o \
+	build/objs/filewrite.o \
 	build/objs/frmprim.o \
 	build/objs/libprim.o \
 	build/objs/mint.o \
@@ -39,6 +40,7 @@ EOBJ =	build/objs/emacs.o \
 	build/objs/winprim.o
 
 TOBJ =	build/objs/minttest.o \
+	build/objs/filewritetest.o \
 	build/objs/gapbuffertest.o
 
 build/minttest:		$(TOBJ) build/libMint.a
