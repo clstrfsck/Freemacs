@@ -213,9 +213,11 @@ private:
         return true;
     }
 
+    // extra_space is the space required over and above what is already free
     void expand(mintcount_t extra_space) {
         if (extra_space) {
-            mintcount_t additional_blocks = (extra_space - free() + BLOCK_SIZE) / BLOCK_SIZE;
+            // Round up to a whole number of blocks
+            mintcount_t additional_blocks = (extra_space + BLOCK_SIZE - 1) / BLOCK_SIZE;
             mintcount_t new_size = allocated() + additional_blocks * BLOCK_SIZE;
             if (new_size > allocated()) { // Make sure we don't overflow
                 move_gap_to(size());

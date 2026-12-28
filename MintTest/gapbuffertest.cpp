@@ -95,3 +95,30 @@ TEST(GapBuffer, gap_buffer_insert_move_forward) {
     std::string contents(gb.begin(), gb.end());
     EXPECT_EQ("0123456789ABCDEFGHIJ", contents);
 }
+
+TEST(GapBuffer, gap_buffer_expand_with_space_free) {
+    // Shortfall is smaller than the free space remaining
+    GapBuffer gb;
+    const std::string fill(65536 - 90, 'x');
+    const std::string extra(100, 'y');
+    EXPECT_TRUE(gb.insert(0, MintString(fill.data(), fill.size())));
+    EXPECT_EQ(90UL, gb.free());
+    EXPECT_TRUE(gb.insert(10, MintString(extra.data(), extra.size())));
+    EXPECT_EQ(2 * 65536UL, gb.allocated());
+    std::string contents(gb.begin(), gb.end());
+    EXPECT_EQ(fill.substr(0, 10) + extra + fill.substr(10), contents);
+}
+
+TEST(GapBuffer, gap_buffer_expand_multiple_blocks) {
+    // Shortfall is an exact number of blocks
+    GapBuffer gb;
+    const std::string text(3 * 65536, 'x');
+    EXPECT_TRUE(gb.insert(0, MintString(text.data(), text.size())));
+    EXPECT_EQ(3 * 65536UL, gb.allocated());
+    EXPECT_EQ(0UL, gb.free());
+    // One more character needs one more block
+    EXPECT_TRUE(gb.insert(0, "y"));
+    EXPECT_EQ(4 * 65536UL, gb.allocated());
+    std::string contents(gb.begin(), gb.end());
+    EXPECT_EQ("y" + text, contents);
+}
